@@ -20,6 +20,13 @@
     --sdf-btn-glass-text: #075a6b;
     --sdf-btn-lock-color: #6b7785;
     --sdf-btn-accent: #1f6fb2; /* lock-info badge: the framework accent, as in the other controls */
+    /* Lock badge chips: sky blue = Lock (with or without LockDescription), sun yellow = no "operate" right */
+    --sdf-btn-lock-chip: #b9defc;
+    --sdf-btn-lock-chip-line: #3d95db;
+    --sdf-btn-lock-glyph: #0d4677;
+    --sdf-btn-userlock-chip: #ffd84a;
+    --sdf-btn-userlock-chip-line: #c79a00;
+    --sdf-btn-userlock-glyph: #3f2e00;
     --sdf-btn-error: #dc0000;
 }
 

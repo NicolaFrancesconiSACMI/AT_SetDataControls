@@ -9,6 +9,13 @@
     --sdf-ssd-border-hover: #8a96a3;
     --sdf-ssd-accent: #1f6fb2; /* same as the keyboard accent */
     --sdf-ssd-lock-color: #6b7785;
+    /* Lock chips (same as the ButtonSetData badges): sky blue = Lock (with or without LockDescription), sun yellow = no "operate" right */
+    --sdf-ssd-lock-chip: #b9defc;
+    --sdf-ssd-lock-chip-line: #3d95db;
+    --sdf-ssd-lock-glyph: #0d4677;
+    --sdf-ssd-userlock-chip: #ffd84a;
+    --sdf-ssd-userlock-chip-line: #c79a00;
+    --sdf-ssd-userlock-glyph: #3f2e00;
 }
 
 /* Same palette as the NumericSetData keypad. Red is reserved for errors. */

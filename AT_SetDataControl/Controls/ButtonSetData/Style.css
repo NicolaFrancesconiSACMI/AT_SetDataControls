@@ -73,7 +73,8 @@
    Light filled body, thin outline and a darker lip at the bottom, no blue: a solid key ("press me"), where the
    NumericSetData value box is white, outlined and underlined in blue ("edit me"). */
 .sdf-btn-key {
-    --sdf-btn-ring: var(--sdf-btn-background); /* cut-out around the "i" of the lock-info badge */
+    --sdf-btn-ring: var(--sdf-btn-background); /* cut-out around the "i" of the lock-info badge and behind the lock badges */
+    --sdf-btn-chip-line: var(--sdf-btn-border); /* hairline around the lock badge chip */
     flex: 0 0 auto;
     width: var(--sdf-btn-width);
     height: var(--sdf-btn-height);
@@ -194,6 +195,7 @@
 .sdf-btn-locked.sdf-btn-on .sdf-btn-key:hover,
 .sdf-btn-locked.sdf-btn-on .sdf-btn-key.sdf-btn-down {
     --sdf-btn-ring: var(--sdf-btn-glass-core);
+    --sdf-btn-chip-line: var(--sdf-btn-glass-line);
     background: radial-gradient(ellipse 85% 95% at 50% 40%, var(--sdf-btn-glass-core) 0%, var(--sdf-btn-glass-mid) 58%, var(--sdf-btn-glass-rim) 100%);
     color: var(--sdf-btn-glass-text);
     box-shadow: inset 0 0 0 1px var(--sdf-btn-glass-line), inset 0 -2px 0 var(--sdf-btn-glass-line),
@@ -229,7 +231,11 @@
     opacity: 0.5;
 }
 
-/* Lock badge: top-right corner, the label does not move. One icon at a time. */
+/* Lock badge: top-right corner, the label does not move. One icon at a time.
+   On a chip that is readable over an Icon under it. The chip is drawn by the box-shadow spread, 2 px outside
+   the box, so the glyph keeps its size and place. Its colour follows the lock type (sky blue = Lock,
+   sun yellow = no "operate" right): the lock rules redefine --sdf-btn-ring / -chip-line / -lock-color on the
+   badge itself, so the chip, the glyph and the lock-info cut-outs change together and lit / latched never touch it. */
 .sdf-btn-badge {
     display: none;
     position: absolute;
@@ -238,6 +244,9 @@
     width: 16px;
     height: 16px;
     color: var(--sdf-btn-lock-color);
+    background: var(--sdf-btn-ring);
+    border-radius: 50%; /* round chip */
+    box-shadow: 0 0 0 2px var(--sdf-btn-ring), 0 0 0 2.5px var(--sdf-btn-chip-line);
 }
 
 .sdf-btn-small .sdf-btn-badge {
@@ -276,8 +285,12 @@
     display: block;
 }
 
-.sdf-btn-locked.sdf-btn-on .sdf-btn-badge {
-    color: var(--sdf-btn-glass-text);
+/* Sky blue chip, the same off, lit and latched */
+.sdf-btn-locked .sdf-btn-badge {
+    --sdf-btn-ring: var(--sdf-btn-lock-chip);
+    --sdf-btn-chip-line: var(--sdf-btn-lock-chip-line);
+    --sdf-btn-lock-color: var(--sdf-btn-lock-glyph);
+    color: var(--sdf-btn-lock-glyph);
 }
 
 /* Lock with a LockDescription: blue "lock + i" badge with a frame ("press me"), a tap shows the description.
@@ -294,12 +307,11 @@
     display: block;
 }
 
-.sdf-btn-locked.sdf-btn-has-hint .sdf-btn-badge,
-.sdf-btn-locked.sdf-btn-has-hint.sdf-btn-on .sdf-btn-badge {
-    color: var(--sdf-btn-accent);
-    border-radius: 4px;
+.sdf-btn-locked.sdf-btn-has-hint .sdf-btn-badge {
+    color: var(--sdf-btn-lock-glyph); /* the "i" disc */
+    border-radius: 50%; /* the frame follows: a ring on the chip edge */
     outline: 1.5px solid var(--sdf-btn-accent);
-    outline-offset: 1.5px;
+    outline-offset: 2.5px; /* on the chip edge */
 }
 
 /* No "operate" right for the logged-in user (class kept up to date by the framework on login/logout):
@@ -322,14 +334,15 @@
     filter: none;
 }
 
-.TcHmi_Controls_SetDataFramework_ButtonSetData.TcHmi_Controls_System_TcHmiControl-operate-disallowed .sdf-btn-badge {
+/* Sun yellow chip, no frame. Template class in the selector: it must beat every Lock rule above
+   (also Lock + LockDescription + ON). */
+.TcHmi_Controls_SetDataFramework_ButtonSetData.TcHmi_Controls_System_TcHmiControl-operate-disallowed .TcHmi_Controls_SetDataFramework_ButtonSetData-Template .sdf-btn-badge {
+    --sdf-btn-ring: var(--sdf-btn-userlock-chip);
+    --sdf-btn-chip-line: var(--sdf-btn-userlock-chip-line);
+    --sdf-btn-lock-color: var(--sdf-btn-userlock-glyph);
     display: block;
     outline: none;
-    color: var(--sdf-btn-lock-color);
-}
-
-.TcHmi_Controls_SetDataFramework_ButtonSetData.TcHmi_Controls_System_TcHmiControl-operate-disallowed .sdf-btn-on .sdf-btn-badge {
-    color: var(--sdf-btn-glass-text);
+    color: var(--sdf-btn-userlock-glyph);
 }
 
 .TcHmi_Controls_SetDataFramework_ButtonSetData.TcHmi_Controls_System_TcHmiControl-operate-disallowed .sdf-btn-userlock {
@@ -345,6 +358,7 @@
    Control + template class in front: it must beat the Lock / no-right hover rules above. */
 .TcHmi_Controls_SetDataFramework_ButtonSetData .TcHmi_Controls_SetDataFramework_ButtonSetData-Template.sdf-btn-latched .sdf-btn-key,
 .TcHmi_Controls_SetDataFramework_ButtonSetData .TcHmi_Controls_SetDataFramework_ButtonSetData-Template.sdf-btn-latched .sdf-btn-key:hover {
+    --sdf-btn-ring: var(--sdf-btn-background-pressed); /* lock badge chip in the darker body */
     background: var(--sdf-btn-background-pressed);
     box-shadow: inset 0 0 0 1px var(--sdf-btn-border), inset 0 -1px 0 var(--sdf-btn-edge), inset 0 2px 3px var(--sdf-btn-shadow);
 }
@@ -352,6 +366,7 @@
 /* Latched and lit: the bulb keeps its full glow, only the lip collapses */
 .TcHmi_Controls_SetDataFramework_ButtonSetData .TcHmi_Controls_SetDataFramework_ButtonSetData-Template.sdf-btn-latched.sdf-btn-on .sdf-btn-key,
 .TcHmi_Controls_SetDataFramework_ButtonSetData .TcHmi_Controls_SetDataFramework_ButtonSetData-Template.sdf-btn-latched.sdf-btn-on .sdf-btn-key:hover {
+    --sdf-btn-ring: var(--sdf-btn-glass-core);
     background: radial-gradient(ellipse 85% 95% at 50% 40%, var(--sdf-btn-glass-core) 0%, var(--sdf-btn-glass-mid) 58%, var(--sdf-btn-glass-rim) 100%);
     box-shadow: inset 0 0 0 1px var(--sdf-btn-glass-line), inset 0 2px 4px var(--sdf-btn-shadow),
         0 0 12px 1px var(--sdf-btn-glass-glow), 0 0 3px var(--sdf-btn-glass-glow);
@@ -472,45 +487,28 @@
     background-color: var(--sdf-btncf-surface-down, #e3e8ed);
 }
 
-/* current state -> new state, drawn as the button itself (light key = OFF, glass bulb = ON) */
+/* The message (SwitchOnText / SwitchOffText); none = title and buttons only */
 .sdf-btncf-body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
     padding: 28px 20px;
-}
-
-.sdf-btncf-pill {
-    min-width: 96px;
-    height: 44px;
-    box-sizing: border-box;
     display: flex;
-    align-items: center;
     justify-content: center;
-    padding: 0 16px 3px;
-    border-radius: 8px;
-    background: var(--sdf-btn-background);
-    color: var(--sdf-btn-text-color);
-    box-shadow: inset 0 0 0 1px var(--sdf-btn-border), inset 0 -3px 0 var(--sdf-btn-edge);
-    font-size: 16px;
-    font-weight: 600;
-    white-space: nowrap;
 }
 
-.sdf-btncf-pill.sdf-btncf-on {
-    background: radial-gradient(ellipse 85% 95% at 50% 40%, var(--sdf-btn-glass-core) 0%, var(--sdf-btn-glass-mid) 58%, var(--sdf-btn-glass-rim) 100%);
-    color: var(--sdf-btn-glass-text);
-    box-shadow: inset 0 0 0 1px var(--sdf-btn-glass-line), 0 0 10px var(--sdf-btn-glass-glow);
+.sdf-btncf-message {
+    font-size: 17px;
+    line-height: 1.4;
+    text-align: center;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--sdf-btncf-text, #1f2933);
 }
 
-.sdf-btncf-from {
-    opacity: 0.55;
+.sdf-btncf-no-message .sdf-btncf-body {
+    display: none;
 }
 
-.sdf-btncf-arrow {
-    font-size: 26px;
-    color: var(--sdf-btncf-text-2, #6b7785);
+.sdf-btncf-no-message .sdf-btncf-buttons {
+    padding-top: 12px;
 }
 
 .sdf-btncf-buttons {

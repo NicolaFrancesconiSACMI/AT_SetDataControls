@@ -37,7 +37,7 @@ The button can light up like a glass bulb, for example from a feedback signal, a
 - A toggle that is TRUE stays pushed in.
 - The button is inactive until the first value has been read.
 - **NeedConfirm**: a dialog opens over a dimmed page.
-  - It shows the `Text` (or `ButtonText`) as title and the change, for example **OFF → ON**.
+  - It shows the `Text` (or `ButtonText`) as title and the message `SwitchOnText` (on Switch On) or `SwitchOffText` (on Switch Off), for example *Motor will start at 600 rpm*. With an empty message only the title and the buttons are shown.
   - **Confirm** (or Enter) writes the value. **Cancel** (or Esc) closes without writing.
 - **ToggleGroup**: Toggle buttons on the same page with the same group name are mutually exclusive.
   - When one of them goes TRUE, all the others are written FALSE. This also happens when the change comes from the PLC.
@@ -68,11 +68,11 @@ The button can light up like a glass bulb, for example from a feedback signal, a
 | **Variable** | Boolean (TwoWay) | `null` | The BOOL to write. If it is unbound, the control sets its own attribute (events still fire). |
 | ShowBackground | Boolean | `null` | Lights the button. When set or bound, it alone decides (for example from feedback). |
 | OnBackgroundColor | SolidColor | `null` | Colour of the lit bulb. Empty means the theme cyan. |
-| ButtonBackgroundColor | SolidColor | `null` | Colour of the unlit keycap. Hover, pressed, outline and lip are shades of it; text and lock badge turn white on dark colours. Empty means the theme colour. |
+| ButtonBackgroundColor | SolidColor | `null` | Colour of the unlit keycap. Hover, pressed, outline and lip are shades of it; the text turns white on dark colours (the lock badge keeps its coloured chip). Empty means the theme colour. |
 | ButtonText | String | `null` | Label in the button, up to 2 lines. |
 | Icon | Path | `null` | Optional SVG/PNG icon, shown in its own colours. |
 | Text | String | `null` | Description on the left (needs `TextWidth` > 0). Also used as the confirm title and the audit name. |
-| Lock | Boolean | `false` | TRUE: cannot be pressed, lock badge. See [Lock](../../README.md#lock). |
+| Lock | Boolean | `false` | TRUE: cannot be pressed, lock badge on a sky blue chip (no "operate" right: user lock on a sun yellow chip). See [Lock](../../README.md#lock). |
 | LockDescription | String | `""` | Reason shown in a bubble when the locked button is tapped. |
 | Hide | Boolean | `false` | TRUE: collapsed and cannot be operated. |
 | NeedConfirm | NeedConfirm | `"None"` | Toggle only: which clicks ask for confirmation. |
@@ -99,10 +99,12 @@ The button can light up like a glass bulb, for example from a feedback signal, a
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| OnText | String | `"%l%ON%/l%"` | Name of the TRUE state in the dialog. |
-| OffText | String | `"%l%OFF%/l%"` | Name of the FALSE state. |
+| SwitchOnText | String | `""` | Message in the confirm popup that appears on Switch On, e.g. `Motor will start at 600 rpm`. Bind `%l%...%/l%` to localize. Empty: title only. |
+| SwitchOffText | String | `""` | Message in the confirm popup that appears on Switch Off, e.g. `Motor will be powered off`. Empty: title only. |
 | ConfirmLabel | String | `"%l%CONFIRM%/l%"` | Button that writes the value. |
 | CancelLabel | String | `"%l%CANCEL%/l%"` | Button that closes without writing. |
+
+> **Removed in 2.0.0:** `OnText` / `OffText` (the ON → OFF pills in the dialog). Use `SwitchOnText` / `SwitchOffText`. Pages saved with the old attributes still load; the values are ignored.
 
 ### Enum values
 

@@ -213,7 +213,7 @@
 
 .sdf-bsd-locked.sdf-bsd-has-hint .sdf-bsd-lockinfo {
     display: block;
-    color: var(--sdf-bsd-accent);
+    color: var(--sdf-bsd-lock-glyph); /* the "i" disc */
 }
 
 /* Accent ring in the knob: "press me" */
@@ -254,6 +254,27 @@
 .sdf-bsd-switch.sdf-bsd-error {
     border-color: var(--sdf-bsd-error);
     animation: sdf-bsd-blink 0.8s steps(1, end) 3;
+}
+
+/* Lock chips in the knob, the same colours as the ButtonSetData badges: sky blue = Lock (with or without
+   LockDescription), sun yellow = no "operate" right. Drawn by the box-shadow spread, 2 px outside the 18 px icon
+   (a 22 px disc in the 26 px knob). The icons read --sdf-bsd-knob-fill / -icon for the cut-outs and the lock:
+   redefined on the icon itself, so they follow the chip. */
+.sdf-bsd-lock,
+.sdf-bsd-lockinfo,
+.sdf-bsd-userlock {
+    --sdf-bsd-knob-fill: var(--sdf-bsd-lock-chip);
+    --sdf-bsd-knob-icon: var(--sdf-bsd-lock-glyph);
+    color: var(--sdf-bsd-lock-glyph);
+    background: var(--sdf-bsd-lock-chip);
+    border-radius: 50%; /* round chip, as in the other controls (a square one would also stick out of the knob) */
+    box-shadow: 0 0 0 2px var(--sdf-bsd-lock-chip), 0 0 0 2.5px var(--sdf-bsd-lock-chip-line);
+}
+
+.sdf-bsd-userlock {
+    color: var(--sdf-bsd-userlock-glyph);
+    background: var(--sdf-bsd-userlock-chip);
+    box-shadow: 0 0 0 2px var(--sdf-bsd-userlock-chip), 0 0 0 2.5px var(--sdf-bsd-userlock-chip-line);
 }
 
 /* ---------- lock hint ---------- */

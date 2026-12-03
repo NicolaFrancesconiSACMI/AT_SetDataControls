@@ -8,6 +8,13 @@
     --sdf-nsd-border-hover: #8a96a3;
     --sdf-nsd-accent: #1f6fb2; /* same as the keypad accent */
     --sdf-nsd-lock-color: #6b7785;
+    /* Lock chips (same as the ButtonSetData badges): sky blue = Lock (with or without LockDescription), sun yellow = no "operate" right */
+    --sdf-nsd-lock-chip: #b9defc;
+    --sdf-nsd-lock-chip-line: #3d95db;
+    --sdf-nsd-lock-glyph: #0d4677;
+    --sdf-nsd-userlock-chip: #ffd84a;
+    --sdf-nsd-userlock-chip-line: #c79a00;
+    --sdf-nsd-userlock-glyph: #3f2e00;
 }
 
 /* Red is reserved for errors; the accent (Enter key, focus outline) is steel blue. */

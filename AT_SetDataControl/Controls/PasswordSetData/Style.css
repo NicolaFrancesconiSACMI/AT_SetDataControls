@@ -158,15 +158,14 @@
 
 .sdf-psd-has-hint .sdf-psd-lockinfo {
     display: block;
-    color: var(--sdf-psd-accent);
+    color: var(--sdf-psd-lock-glyph); /* the "i" disc */
     outline: 1.5px solid var(--sdf-psd-accent);
-    outline-offset: 2px;
-    border-radius: 5px;
-    transition: background-color 0.15s;
+    outline-offset: 2.5px; /* on the chip edge */
+    transition: filter 0.15s;
 }
 
 .sdf-psd-has-hint .sdf-psd-valuebox:active .sdf-psd-lockinfo {
-    background-color: var(--sdf-psd-background-pressed);
+    filter: brightness(0.92);
 }
 
 .sdf-psd-locked .sdf-psd-lock {
@@ -196,6 +195,27 @@
 .TcHmi_Controls_SetDataFramework_PasswordSetData.TcHmi_Controls_System_TcHmiControl-operate-disallowed .sdf-psd-lockinfo,
 .TcHmi_Controls_SetDataFramework_PasswordSetData.TcHmi_Controls_System_TcHmiControl-operate-disallowed .sdf-psd-edit {
     display: none;
+}
+
+/* Lock chips, the same colours as the ButtonSetData badges: sky blue = Lock (with or without LockDescription),
+   sun yellow = no "operate" right. Drawn by the box-shadow spread, 2 px outside the 18 px box: the icon keeps its
+   size and the value does not move. The lock-info cut-outs and lock read --sdf-psd-background / --sdf-psd-lock-color:
+   redefined on the icon itself, so they follow the chip. */
+.sdf-psd-lock,
+.sdf-psd-lockinfo,
+.sdf-psd-userlock {
+    --sdf-psd-background: var(--sdf-psd-lock-chip);
+    --sdf-psd-lock-color: var(--sdf-psd-lock-glyph);
+    color: var(--sdf-psd-lock-glyph);
+    background: var(--sdf-psd-lock-chip);
+    border-radius: 50%; /* round chip */
+    box-shadow: 0 0 0 2px var(--sdf-psd-lock-chip), 0 0 0 2.5px var(--sdf-psd-lock-chip-line);
+}
+
+.sdf-psd-userlock {
+    color: var(--sdf-psd-userlock-glyph);
+    background: var(--sdf-psd-userlock-chip);
+    box-shadow: 0 0 0 2px var(--sdf-psd-userlock-chip), 0 0 0 2.5px var(--sdf-psd-userlock-chip-line);
 }
 
 /* ---------- lock hint ---------- */

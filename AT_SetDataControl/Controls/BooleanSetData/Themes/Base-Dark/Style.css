@@ -16,6 +16,13 @@
     --sdf-bsd-knob-on-icon: #4a545e;
     --sdf-bsd-knob-shade-on: #0d2a45;
     --sdf-bsd-accent: #3a8fd6; /* lock-hint "i" and knob ring: the NumericSetData accent */
+    /* Lock chips (same as the ButtonSetData badges): sky blue = Lock (with or without LockDescription), sun yellow = no "operate" right */
+    --sdf-bsd-lock-chip: #b9defc;
+    --sdf-bsd-lock-chip-line: #3d95db;
+    --sdf-bsd-lock-glyph: #0d4677;
+    --sdf-bsd-userlock-chip: #ffd84a;
+    --sdf-bsd-userlock-chip-line: #c79a00;
+    --sdf-bsd-userlock-glyph: #3f2e00;
     --sdf-bsd-error: #ff4d4d;
 }
 

@@ -14,7 +14,8 @@
  *   ToggleGroup: when a member changes from OFF to ON, by a press or from outside (PLC, another control),
  *   the other members of the group on the page are switched OFF.
  *   NeedConfirm: None / SwitchOn / SwitchOff / All. A matching click opens a confirm dialog
- *   (dimmed background) instead of writing; ✕ / Esc cancels, ✓ / Enter writes.
+ *   (dimmed background) instead of writing, with SwitchOnText / SwitchOffText as the message (empty: title
+ *   only); ✕ / Esc cancels, ✓ / Enter writes.
  * - Lit (glass bulb): ShowBackground when set or bound, else Variable. E.g. a Standard "Start" lit by
  *   "motor running", or a Toggle lit by its feedback instead of its command.
  * - Variable bound to a symbol is written directly (the binding would write a second time); unbound,
@@ -168,8 +169,7 @@ var TcHmi;
                     el.innerHTML =
                         '<div class="sdf-btncf-title"><span class="sdf-btncf-title-text"></span>' +
                             '<button type="button" class="sdf-btncf-close" data-key="Escape" aria-label="Close">✕</button></div>' +
-                            '<div class="sdf-btncf-body"><span class="sdf-btncf-pill sdf-btncf-from"></span>' +
-                            '<span class="sdf-btncf-arrow">→</span><span class="sdf-btncf-pill sdf-btncf-to"></span></div>' +
+                            '<div class="sdf-btncf-body"><span class="sdf-btncf-message"></span></div>' +
                             '<div class="sdf-btncf-buttons">' +
                             '<button type="button" class="sdf-btncf-button sdf-btncf-cancel" data-key="Escape"></button>' +
                             '<button type="button" class="sdf-btncf-button sdf-btncf-accent" data-key="Enter"></button></div>';
@@ -207,7 +207,7 @@ var TcHmi;
                 static isOpenFor(owner) {
                     return Confirm.__owner === owner;
                 }
-                static open(owner, value, text, onText, offText, confirmLabel, cancelLabel) {
+                static open(owner, value, title, message, confirmLabel, cancelLabel) {
                     if (!Confirm.__userWatch) {
                         // Another user logged in (or auto-logout): nothing opened by the previous user stays open.
                         Confirm.__userWatch = true;
@@ -221,26 +221,11 @@ var TcHmi;
                     }
                     Confirm.__owner = owner;
                     Confirm.__value = value;
-                    const from = Confirm.__q('.sdf-btncf-from');
-                    const to = Confirm.__q('.sdf-btncf-to');
-                    Confirm.__q('.sdf-btncf-title-text').textContent = text;
-                    from.textContent = value ? offText : onText;
-                    from.classList.toggle('sdf-btncf-on', !value);
-                    to.textContent = value ? onText : offText;
-                    to.classList.toggle('sdf-btncf-on', value);
+                    Confirm.__q('.sdf-btncf-title-text').textContent = title;
+                    Confirm.__q('.sdf-btncf-message').textContent = message;
+                    Confirm.__el.classList.toggle('sdf-btncf-no-message', !message.trim());
                     Confirm.__q('.sdf-btncf-cancel').textContent = cancelLabel;
                     Confirm.__q('.sdf-btncf-accent').textContent = confirmLabel;
-                    // The pills in the button's OnBackgroundColor / ButtonBackgroundColor, if set (else the theme colours)
-                    const source = owner.__glassStyle();
-                    for (const name of [...GLASS_VARIABLES, ...KEY_VARIABLES]) {
-                        const value = source.getPropertyValue(name);
-                        if (value) {
-                            Confirm.__el.style.setProperty(name, value);
-                        }
-                        else {
-                            Confirm.__el.style.removeProperty(name);
-                        }
-                    }
                     // Modal: touching the dimmed background does nothing.
                     TcHmi.TopMostLayer.add(owner, Confirm.__el, {
                         centerHorizontal: true,
@@ -472,8 +457,8 @@ var TcHmi;
                     this.__elementKey = root.querySelector('.sdf-btn-key');
                     this.__elementIcon = root.querySelector('.sdf-btn-icon');
                     this.__elementLabel = root.querySelector('.sdf-btn-label');
-                    this.__localizedOnText = new LocalizedText(() => { });
-                    this.__localizedOffText = new LocalizedText(() => { });
+                    this.__localizedSwitchOnText = new LocalizedText(() => { });
+                    this.__localizedSwitchOffText = new LocalizedText(() => { });
                     this.__localizedConfirmLabel = new LocalizedText(() => { });
                     this.__localizedCancelLabel = new LocalizedText(() => { });
                     super.__previnit();
@@ -515,7 +500,7 @@ var TcHmi;
                     super.destroy();
                 }
                 __localizedTexts() {
-                    return [this.__localizedOnText, this.__localizedOffText, this.__localizedConfirmLabel, this.__localizedCancelLabel];
+                    return [this.__localizedSwitchOnText, this.__localizedSwitchOffText, this.__localizedConfirmLabel, this.__localizedCancelLabel];
                 }
                 __closePopups() {
                     if (Confirm.isOpenFor(this)) {
@@ -607,7 +592,8 @@ var TcHmi;
                     const value = !this.__variable;
                     const need = this.__needConfirm || 'None';
                     if (need === 'All' || (need === 'SwitchOn' && value) || (need === 'SwitchOff' && !value)) {
-                        Confirm.open(this, value, this.__text || this.__buttonText || '', this.__localizedOnText.text, this.__localizedOffText.text, this.__localizedConfirmLabel.text, this.__localizedCancelLabel.text);
+                        const message = value ? this.__localizedSwitchOnText.text : this.__localizedSwitchOffText.text;
+                        Confirm.open(this, value, this.__text || this.__buttonText || '', message, this.__localizedConfirmLabel.text, this.__localizedCancelLabel.text);
                         return;
                     }
                     this.__write(value);
@@ -662,7 +648,7 @@ var TcHmi;
                 }
                 // Toggle: ControlId "Pump (PLC1.MAIN.bPump: FALSE -> TRUE)", Data 1 / 0.
                 // Standard: ControlId "Reset (PLC1.MAIN.bReset: pressed)", Data 1.
-                // TRUE / FALSE and not OnText / OffText: the trail must not depend on the language.
+                // TRUE / FALSE and not a localized text: the trail must not depend on the language.
                 // SUtils is looked up on every write: it may load after this control (dependency order is not fixed).
                 __addAuditEntry(target, value, oldValue) {
                     if (!this.__auditTrail) {
@@ -763,7 +749,6 @@ var TcHmi;
                     return this.__onBackgroundColor;
                 }
                 // Inline variables on the template root win over the theme; none set = the theme's cyan.
-                // The confirm dialog (outside the control) copies them when it opens.
                 __processOnBackgroundColor() {
                     const style = this.__elementTemplateRoot[0].style;
                     const value = this.__onBackgroundColor;
@@ -809,10 +794,6 @@ var TcHmi;
                     }
                     const key = keyOf(rgb);
                     KEY_VARIABLES.forEach(name => style.setProperty(name, key[name]));
-                }
-                /** @internal The OnBackgroundColor / ButtonBackgroundColor variables, for the confirm dialog. */
-                __glassStyle() {
-                    return this.__elementTemplateRoot[0].style;
                 }
                 /* ---------- ShowBackground ---------- */
                 setShowBackground(valueNew) {
@@ -1234,39 +1215,39 @@ var TcHmi;
                 getTextAlignment() {
                     return this.__textAlignment;
                 }
-                /* ---------- OnText / OffText: confirm dialog pills (bind %l%...%/l% to localize) ---------- */
+                /* ---------- SwitchOnText / SwitchOffText: confirm dialog message (bind %l%...%/l% to localize) ---------- */
                 // Shown the next time the dialog opens: nothing to process.
-                setOnText(valueNew) {
+                setSwitchOnText(valueNew) {
                     let convertedValue = TcHmi.ValueConverter.toString(valueNew);
                     if (convertedValue === null) {
-                        convertedValue = this.getAttributeDefaultValueInternal('OnText');
+                        convertedValue = this.getAttributeDefaultValueInternal('SwitchOnText');
                     }
                     const text = convertedValue || '';
-                    if (text === this.__onText) {
+                    if (text === this.__switchOnText) {
                         return;
                     }
-                    this.__onText = text;
-                    this.__localizedOnText.set(text);
-                    TcHmi.EventProvider.raise(this.__id + '.onPropertyChanged', { propertyName: 'OnText' });
+                    this.__switchOnText = text;
+                    this.__localizedSwitchOnText.set(text);
+                    TcHmi.EventProvider.raise(this.__id + '.onPropertyChanged', { propertyName: 'SwitchOnText' });
                 }
-                getOnText() {
-                    return this.__onText;
+                getSwitchOnText() {
+                    return this.__switchOnText;
                 }
-                setOffText(valueNew) {
+                setSwitchOffText(valueNew) {
                     let convertedValue = TcHmi.ValueConverter.toString(valueNew);
                     if (convertedValue === null) {
-                        convertedValue = this.getAttributeDefaultValueInternal('OffText');
+                        convertedValue = this.getAttributeDefaultValueInternal('SwitchOffText');
                     }
                     const text = convertedValue || '';
-                    if (text === this.__offText) {
+                    if (text === this.__switchOffText) {
                         return;
                     }
-                    this.__offText = text;
-                    this.__localizedOffText.set(text);
-                    TcHmi.EventProvider.raise(this.__id + '.onPropertyChanged', { propertyName: 'OffText' });
+                    this.__switchOffText = text;
+                    this.__localizedSwitchOffText.set(text);
+                    TcHmi.EventProvider.raise(this.__id + '.onPropertyChanged', { propertyName: 'SwitchOffText' });
                 }
-                getOffText() {
-                    return this.__offText;
+                getSwitchOffText() {
+                    return this.__switchOffText;
                 }
                 /* ---------- confirm dialog labels (bind %l%...%/l% to localize) ---------- */
                 // Shown the next time the dialog opens: nothing to process.

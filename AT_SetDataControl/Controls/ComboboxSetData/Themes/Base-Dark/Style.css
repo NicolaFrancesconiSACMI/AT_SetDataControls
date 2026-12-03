@@ -8,6 +8,13 @@
     --sdf-csd-border-hover: #6b7785;
     --sdf-csd-accent: #3a8fd6;
     --sdf-csd-lock-color: #aab4be;
+    /* Lock chips (same as the ButtonSetData badges): sky blue = Lock (with or without LockDescription), sun yellow = no "operate" right */
+    --sdf-csd-lock-chip: #b9defc;
+    --sdf-csd-lock-chip-line: #3d95db;
+    --sdf-csd-lock-glyph: #0d4677;
+    --sdf-csd-userlock-chip: #ffd84a;
+    --sdf-csd-userlock-chip-line: #c79a00;
+    --sdf-csd-userlock-glyph: #3f2e00;
     --sdf-csd-error: #ff4d4d;
 }
 

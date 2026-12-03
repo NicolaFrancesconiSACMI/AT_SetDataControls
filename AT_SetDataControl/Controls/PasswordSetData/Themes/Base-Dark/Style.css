@@ -8,6 +8,13 @@
     --sdf-psd-border-hover: #6b7785;
     --sdf-psd-accent: #3a8fd6; /* same as the keyboard accent */
     --sdf-psd-lock-color: #aab4be;
+    /* Lock chips (same as the ButtonSetData badges): sky blue = Lock (with or without LockDescription), sun yellow = no "operate" right */
+    --sdf-psd-lock-chip: #b9defc;
+    --sdf-psd-lock-chip-line: #3d95db;
+    --sdf-psd-lock-glyph: #0d4677;
+    --sdf-psd-userlock-chip: #ffd84a;
+    --sdf-psd-userlock-chip-line: #c79a00;
+    --sdf-psd-userlock-glyph: #3f2e00;
 }
 
 .sdf-pkb {

@@ -125,7 +125,7 @@ Each control is one row: a **text on the left** (`Text`) and a **value box / swi
 
 ### Lock
 
-- `Lock = TRUE` makes the control read-only and shows a 🔒 lock icon.
+- `Lock = TRUE` makes the control read-only and shows a 🔒 lock icon on a sky blue chip.
 - Set `Lock Description` (for example `%l%LockReasonDoorOpen%/l%`) to show an **ⓘ** badge. When the operator taps the locked control, a bubble shows the reason for 6 s.
 - **When `Lock` is bound to a symbol, the control stays locked until the first value arrives.** It never starts unlocked by accident.
 
@@ -135,7 +135,7 @@ Each control is one row: a **text on the left** (`Text`) and a **value box / swi
 
 ### User access rights
 
-If the logged-in user has no **`operate`** right on the control (TwinCAT HMI access configuration), a *user-lock* icon is shown and taps are ignored. This applies even when `Lock` is FALSE.
+If the logged-in user has no **`operate`** right on the control (TwinCAT HMI access configuration), a *user-lock* icon on a sun yellow chip is shown and taps are ignored. This applies even when `Lock` is FALSE.
 
 ### Writing to the PLC
 
@@ -169,7 +169,7 @@ The default labels use localization keys. Add these keys to your project's local
 | `MIN`, `MAX`, `CURRENT` | NumericSetData keypad, StringSetData keyboard (`CURRENT`) |
 | `NEW_PASSWORD`, `REPEAT_PASSWORD` | PasswordSetData keyboard with `NeedRepeat` |
 | `PASSWORD_MIN_LENGTH`, `PASSWORD_MIN_SPECIAL` | PasswordSetData password rules (tooltip of the rule pills); `{0}` = the number, e.g. `Min. {0} characters` |
-| `ON`, `OFF` | BooleanSetData, ButtonSetData confirm dialog |
+| `ON`, `OFF` | BooleanSetData |
 | `CONFIRM`, `CANCEL` | Confirm dialogs |
 | `Select` | ComboboxSetData placeholder |
 
@@ -187,6 +187,7 @@ Any text attribute can be localized with `%l%MyKey%/l%`.
 
 Every control has a `Base` (light) and `Base-Dark` style and follows the active HMI theme automatically.
 Blue marks *editable* data, red is reserved for *errors*, and grey for *locked*.
+Lock icons sit on a coloured chip in every control: sky blue for `Lock`, sun yellow for no `operate` right (`--sdf-<prefix>-lock-chip` / `-userlock-chip` in the theme files).
 
 ## Version & license
 
